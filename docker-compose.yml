@@ -1,19 +1,31 @@
-version: '3'
+version: '3.8'
 
 volumes:
   pg_data:
   static:
+  media:
 
 services:
   db:
     image: postgres:13
+    env_file: .env
     volumes:
       - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kittygram_user -d kittygram"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
   backend:
     build: ./backend/
     env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - static:/static
+      - media:/app/media
   frontend:
-    env_file: .env
     build: ./frontend/
     command: cp -r /app/build/. /static/
     volumes:
@@ -25,3 +37,4 @@ services:
       - 9000:80
     volumes:
       - static:/static
+      - media:/media
