@@ -153,16 +153,18 @@ jobs:
       - build_frontend_and_push_to_docker_hub
       - build_gateway_and_push_to_docker_hub
     env:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
       TELEGRAM_TO: ${{ secrets.TELEGRAM_TO }}
       TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
     steps:
       - name: Send message
-        if: env.TELEGRAM_TO != '' && env.TELEGRAM_TOKEN != ''
+        if: env.DOCKER_USERNAME != '' && env.DOCKER_PASSWORD != '' && env.TELEGRAM_TO != '' && env.TELEGRAM_TOKEN != ''
         uses: appleboy/telegram-action@master
         with:
           to: ${{ env.TELEGRAM_TO }}
           token: ${{ env.TELEGRAM_TOKEN }}
-          message: Kittygram images built successfully.
-      - name: Report missing notification secrets
-        if: env.TELEGRAM_TO == '' || env.TELEGRAM_TOKEN == ''
-        run: echo 'Telegram notification skipped because TELEGRAM_TO or TELEGRAM_TOKEN is not configured.'
+          message: Kittygram images built and published successfully.
+      - name: Report missing secrets
+        if: env.DOCKER_USERNAME == '' || env.DOCKER_PASSWORD == '' || env.TELEGRAM_TO == '' || env.TELEGRAM_TOKEN == ''
+        run: echo 'Publishing or notification skipped because required repository secrets are missing.'
